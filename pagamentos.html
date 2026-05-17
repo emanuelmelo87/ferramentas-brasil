@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle Mensal | Ferramentas Brasil</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+  (function(){
+    var c=document.createElement('canvas'); c.width=c.height=64;
+    var ctx=c.getContext('2d');
+    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(0,0,64,64,14); else ctx.rect(0,0,64,64); ctx.clip();
+    ctx.fillStyle='#009B3A'; ctx.fillRect(0,0,32,64);
+    ctx.fillStyle='#FEDF00'; ctx.fillRect(32,0,32,64);
+    ctx.fillStyle='#002776'; ctx.beginPath(); ctx.arc(32,32,14,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('★',32,33);
+    var l=document.querySelector("link[rel~='icon']");
+    if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l);}
+    l.href=c.toDataURL();
+  })();
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --verde:  #009B3A; --verde2: #007A2E; --verde3: #00C44F;
+      --amarelo:#FEDF00; --azul:   #002776; --azul2:  #0038A8;
+      --bg:     #F4F9F5; --dark:   #0A1F08; --gray:   #607060;
+      --red:    #D32F2F; --red2:   #E53935;
+      --sh1: 0 2px 12px rgba(0,0,0,0.07);
+      --sh2: 0 6px 30px rgba(0,0,0,0.11);
+      --sh3: 0 16px 56px rgba(0,0,0,0.15);
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--dark); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ── TOPBAR ─────────────────────────────────── */
+    .topbar { background: linear-gradient(135deg, var(--azul) 0%, var(--azul2) 100%); padding: 12px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: 0 2px 16px rgba(0,39,118,0.28); }
+    .btn-home { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 9px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; text-decoration: none; transition: all 0.2s; font-family: inherit; white-space: nowrap; }
+    .btn-home:hover { background: rgba(255,255,255,0.28); }
+    .topbar-title { font-family: 'Sora', sans-serif; font-weight: 700; color: #fff; font-size: 1rem; flex: 1; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .save-status { font-size: 0.67rem; color: rgba(255,255,255,0.5); transition: color 0.3s; }
+    .save-status.saving { color: var(--amarelo); }
+    .save-status.saved  { color: #69F0AE; }
+    .save-status.error  { color: #FF5252; }
+    .btn-icon { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #fff; padding: 6px 12px; border-radius: 9px; font-size: 0.72rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; white-space: nowrap; }
+    .btn-icon:hover { background: rgba(255,255,255,0.24); }
+    .btn-icon.success { background: #69F0AE; color: var(--dark); border-color: transparent; }
+
+    /* ── PERIOD BAR ─────────────────────────────── */
+    .period-bar { background: #fff; border-bottom: 1px solid #E8F0E8; padding: 13px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: 0 1px 8px rgba(0,0,0,0.04); }
+    .period-label { font-family: 'Sora', sans-serif; font-size: 1.05rem; font-weight: 800; color: var(--dark); }
+    .period-email { font-size: 0.75rem; color: var(--gray); padding: 3px 10px; background: var(--bg); border-radius: 99px; }
+    .period-badge { padding: 4px 12px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; }
+    .period-badge.positivo { background: #E8F5E9; color: #2E7D32; }
+    .period-badge.negativo { background: #FFEBEE; color: #C62828; }
+    .period-badge.neutro   { background: #F3F4F6; color: #6B7280; }
+
+    /* ── MAIN BODY ──────────────────────────────── */
+    .main-body { flex: 1; padding: 20px; max-width: 980px; margin: 0 auto; width: 100%; }
+
+    /* ── SUMMARY ────────────────────────────────── */
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px,1fr)); gap: 14px; margin-bottom: 22px; }
+    .sum-card { background: #fff; border-radius: 16px; padding: 18px 20px; box-shadow: var(--sh1); display: flex; flex-direction: column; gap: 4px; border-top: 3px solid transparent; }
+    .sum-card.verde   { border-color: var(--verde3); }
+    .sum-card.vermelho{ border-color: var(--red2); }
+    .sum-card.azul    { border-color: var(--azul2); }
+    .sum-card.neutro  { border-color: #E0E0E0; }
+    .sum-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray); }
+    .sum-value { font-family: 'Sora', sans-serif; font-size: 1.3rem; font-weight: 800; }
+    .sum-card.verde   .sum-value { color: #2E7D32; }
+    .sum-card.vermelho .sum-value { color: var(--red); }
+    .sum-card.azul    .sum-value { color: var(--azul2); }
+    .sum-sub { font-size: 0.7rem; color: var(--gray); }
+
+    /* ── PANELS ─────────────────────────────────── */
+    .panels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 640px) { .panels-grid { grid-template-columns: 1fr; } }
+    .panel { background: #fff; border-radius: 20px; box-shadow: var(--sh2); overflow: hidden; display: flex; flex-direction: column; }
+    .panel-head { padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #F0F0F0; }
+    .panel-head-left { display: flex; align-items: center; gap: 9px; }
+    .panel-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .prov-dot { background: #2E7D32; }
+    .desc-dot { background: var(--red); }
+    .panel-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.92rem; }
+    .panel-total { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 0.88rem; }
+    .prov-total { color: #2E7D32; }
+    .desc-total { color: var(--red); }
+
+    /* ── ITEMS ──────────────────────────────────── */
+    .panel-items { flex: 1; }
+    .panel-empty { text-align: center; padding: 28px 16px; font-size: 0.79rem; color: #BDBDBD; }
+
+    .item-row { display: flex; align-items: center; gap: 9px; padding: 10px 18px; border-bottom: 1px solid #F8F8F8; transition: background 0.15s; }
+    .item-row:last-child { border-bottom: none; }
+    .item-row:hover { background: #FAFAFA; }
+
+    .item-check { width: 22px; height: 22px; border-radius: 7px; border: 2px solid #D0D0D0; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; background: #fff; }
+    .item-check.prov-checked { background: var(--verde); border-color: var(--verde); }
+    .item-check.prov-checked::after { content: '✓'; color: #fff; font-size: 0.72rem; font-weight: 800; }
+    .item-check.desc-checked { background: var(--red); border-color: var(--red); }
+    .item-check.desc-checked::after { content: '✓'; color: #fff; font-size: 0.72rem; font-weight: 800; }
+
+    .item-desc { flex: 1; font-size: 0.86rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 0.2s; }
+    .item-desc.pago { text-decoration: line-through; color: #BDBDBD; }
+    .item-valor { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.83rem; white-space: nowrap; flex-shrink: 0; }
+    .prov-valor { color: #2E7D32; }
+    .desc-valor { color: var(--red); }
+    .item-del { background: none; border: none; cursor: pointer; color: #D0D0D0; font-size: 0.82rem; padding: 2px 5px; border-radius: 5px; transition: all 0.15s; flex-shrink: 0; }
+    .item-del:hover { color: var(--red); background: #FFEBEE; }
+
+    /* ── ADD FORM ───────────────────────────────── */
+    .add-form { padding: 12px 18px 14px; background: var(--bg); border-top: 1px solid #EEEEEE; display: none; gap: 8px; flex-direction: column; }
+    .add-form.open { display: flex; }
+    .add-row { display: flex; gap: 7px; align-items: center; }
+    .add-input { flex: 1; border: 1.5px solid #E0E0E0; border-radius: 10px; padding: 9px 12px; font-size: 0.84rem; font-family: inherit; outline: none; background: #fff; transition: border-color 0.2s; min-width: 0; }
+    .add-input:focus { border-color: var(--verde); box-shadow: 0 0 0 2px rgba(0,155,58,0.1); }
+    .add-val { width: 105px; flex-shrink: 0; }
+    .btn-confirm { padding: 9px 14px; border: none; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s; white-space: nowrap; }
+    .prov-confirm { background: linear-gradient(135deg, #2E7D32, var(--verde3)); color: #fff; }
+    .desc-confirm { background: linear-gradient(135deg, var(--red), var(--red2)); color: #fff; }
+    .btn-confirm:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-toggle { width: 100%; padding: 11px; border: 1.5px dashed #D0D0D0; border-radius: 0 0 20px 20px; background: none; color: var(--gray); font-size: 0.81rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+    .btn-toggle:hover { background: var(--bg); border-color: var(--verde); color: var(--verde2); }
+
+    /* ── SETUP OVERLAY ──────────────────────────── */
+    .setup-overlay { position: fixed; inset: 0; z-index: 999; background: rgba(0,10,30,0.96); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .setup-overlay.hidden { display: none; }
+    .setup-card { background: #fff; border-radius: 20px; padding: 32px; max-width: 420px; width: 100%; box-shadow: 0 24px 80px rgba(0,0,0,0.5); }
+    .setup-icon { font-size: 2.5rem; margin-bottom: 14px; display: block; text-align: center; }
+    .setup-card h2 { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.25rem; margin-bottom: 6px; text-align: center; }
+    .setup-card p { color: var(--gray); font-size: 0.83rem; line-height: 1.65; margin-bottom: 20px; text-align: center; }
+    .setup-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
+    .setup-field label { font-size: 0.78rem; font-weight: 700; color: var(--dark); }
+    .setup-field input { border: 1.5px solid #E0E0E0; border-radius: 12px; padding: 11px 14px; font-size: 0.92rem; font-family: inherit; outline: none; transition: border-color 0.2s; }
+    .setup-field input:focus { border-color: var(--azul2); box-shadow: 0 0 0 3px rgba(0,56,168,0.1); }
+    .btn-setup { width: 100%; padding: 13px; border: none; border-radius: 13px; font-family: 'Sora', sans-serif; font-size: 1rem; font-weight: 700; background: linear-gradient(135deg, var(--azul), var(--azul2)); color: #fff; cursor: pointer; box-shadow: 0 4px 20px rgba(0,39,118,0.35); transition: all 0.2s; margin-top: 4px; }
+    .btn-setup:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-setup:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* ── TOAST ──────────────────────────────────── */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: linear-gradient(135deg, var(--azul), var(--azul2)); color: #fff; font-family: 'Sora', sans-serif; font-weight: 700; padding: 11px 22px; border-radius: 12px; font-size: 0.87rem; z-index: 9999; box-shadow: 0 8px 32px rgba(0,39,118,0.35); transition: transform 0.3s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--azul2); border-radius: 99px; }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <a href="index.html" class="btn-home">🏠 Início</a>
+    <div class="topbar-title">💰 Controle Mensal de Pagamentos</div>
+    <div class="topbar-right">
+      <div class="save-status" id="save-status">—</div>
+      <button class="btn-icon" id="btn-copy">🔗 Copiar link</button>
+    </div>
+  </div>
+
+  <!-- Setup overlay -->
+  <div class="setup-overlay" id="setup-overlay">
+    <div class="setup-card">
+      <span class="setup-icon">💰</span>
+      <h2>Controle Mensal</h2>
+      <p>Informe seu e-mail e a competência para criar ou acessar sua planilha de pagamentos.</p>
+      <div class="setup-field">
+        <label>📧 Seu e-mail</label>
+        <input type="email" id="setup-email" placeholder="seu@email.com" />
+      </div>
+      <div class="setup-field">
+        <label>📅 Competência (mês/ano)</label>
+        <input type="month" id="setup-mes" />
+      </div>
+      <button class="btn-setup" id="btn-setup" onclick="setupAccess()" disabled>Acessar Planilha →</button>
+    </div>
+  </div>
+
+  <!-- Period bar -->
+  <div class="period-bar" id="period-bar" style="display:none">
+    <div class="period-label" id="period-label">—</div>
+    <div class="period-email" id="period-email">—</div>
+    <div class="period-badge neutro" id="period-badge">Calculando…</div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-body" id="main-body" style="display:none">
+
+    <!-- Resumo -->
+    <div class="summary-grid">
+      <div class="sum-card verde">
+        <div class="sum-label">Total Proventos</div>
+        <div class="sum-value" id="sum-prov">R$ 0,00</div>
+        <div class="sum-sub"  id="sum-prov-sub">Recebido: R$ 0,00</div>
+      </div>
+      <div class="sum-card vermelho">
+        <div class="sum-label">Total Despesas</div>
+        <div class="sum-value" id="sum-desc">R$ 0,00</div>
+        <div class="sum-sub"  id="sum-desc-sub">Pago: R$ 0,00</div>
+      </div>
+      <div class="sum-card neutro" id="sum-saldo-card">
+        <div class="sum-label">Saldo do Mês</div>
+        <div class="sum-value" id="sum-saldo">R$ 0,00</div>
+        <div class="sum-sub">Previsto (total)</div>
+      </div>
+      <div class="sum-card neutro" id="sum-atual-card">
+        <div class="sum-label">Saldo Atual</div>
+        <div class="sum-value" id="sum-atual">R$ 0,00</div>
+        <div class="sum-sub">Recebido − Pago</div>
+      </div>
+    </div>
+
+    <!-- Painéis -->
+    <div class="panels-grid">
+
+      <!-- Proventos -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-head-left">
+            <div class="panel-dot prov-dot"></div>
+            <div class="panel-title">Proventos</div>
+          </div>
+          <div class="panel-total prov-total" id="prov-head">R$ 0,00</div>
+        </div>
+        <div class="panel-items" id="prov-list">
+          <div class="panel-empty">Nenhum provento.<br>Adicione abaixo ↓</div>
+        </div>
+        <div class="add-form" id="prov-form">
+          <div class="add-row">
+            <input class="add-input" id="prov-desc" placeholder="Ex: Salário, Freelance…" maxlength="60" />
+            <input class="add-input add-val" id="prov-val" type="number" placeholder="Valor R$" min="0.01" step="0.01" />
+          </div>
+          <button class="btn-confirm prov-confirm" onclick="addItem('provento')">+ Adicionar provento</button>
+        </div>
+        <button class="btn-toggle" onclick="toggleForm('prov')">+ Adicionar provento</button>
+      </div>
+
+      <!-- Despesas -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-head-left">
+            <div class="panel-dot desc-dot"></div>
+            <div class="panel-title">Despesas / Descontos</div>
+          </div>
+          <div class="panel-total desc-total" id="desc-head">R$ 0,00</div>
+        </div>
+        <div class="panel-items" id="desc-list">
+          <div class="panel-empty">Nenhuma despesa.<br>Adicione abaixo ↓</div>
+        </div>
+        <div class="add-form" id="desc-form">
+          <div class="add-row">
+            <input class="add-input" id="desc-desc" placeholder="Ex: Aluguel, Luz, Internet…" maxlength="60" />
+            <input class="add-input add-val" id="desc-val" type="number" placeholder="Valor R$" min="0.01" step="0.01" />
+          </div>
+          <button class="btn-confirm desc-confirm" onclick="addItem('desconto')">+ Adicionar despesa</button>
+        </div>
+        <button class="btn-toggle" onclick="toggleForm('desc')">+ Adicionar despesa</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // ══════════════════════════════════════════════
+  //  FIREBASE CONFIG
+  // ══════════════════════════════════════════════
+  const FIREBASE_CONFIG = {
+    apiKey:            "AIzaSyA3nYKOd3cry852I6mb_ayFE41oay-DolI",
+    authDomain:        "ferramentasbrasil.firebaseapp.com",
+    databaseURL:       "https://ferramentasbrasil-default-rtdb.firebaseio.com",
+    projectId:         "ferramentasbrasil",
+    storageBucket:     "ferramentasbrasil.firebasestorage.app",
+    messagingSenderId: "911003739792",
+    appId:             "1:911003739792:web:cb306d9cb151695f429a15"
+  };
+
+  let db=null, localMode=false, emailKey='', competencia='';
+  let itens=[], saveTimer=null, isDirty=false;
+
+  // ── Utilitários ────────────────────────────────
+  const brl = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v||0);
+  const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  function mesLabel(ym){ const[y,m]=ym.split('-'); return `${MESES[parseInt(m)-1]} / ${y}`; }
+  function emailToKey(e){ return e.toLowerCase().replace(/[^a-z0-9]/g,'_'); }
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+
+  function setStatus(cls,msg){ const el=document.getElementById('save-status'); el.className='save-status '+cls; el.textContent=msg; }
+  function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400); }
+
+  // ── Setup ──────────────────────────────────────
+  const setupEmail=document.getElementById('setup-email');
+  const setupMes  =document.getElementById('setup-mes');
+  const btnSetup  =document.getElementById('btn-setup');
+
+  const nowD=new Date();
+  setupMes.value=`${nowD.getFullYear()}-${String(nowD.getMonth()+1).padStart(2,'0')}`;
+
+  function validateSetup(){ btnSetup.disabled=!(setupEmail.value.includes('@')&&setupMes.value); }
+  setupEmail.addEventListener('input',validateSetup);
+  setupMes.addEventListener('input',validateSetup);
+  validateSetup();
+
+  function setupAccess(){
+    const e=setupEmail.value.trim(), m=setupMes.value;
+    if(!e||!m) return;
+    window.location.href=`pagamentos.html?e=${encodeURIComponent(e)}&m=${m}`;
+  }
+  setupEmail.addEventListener('keydown',e=>{ if(e.key==='Enter') setupMes.focus(); });
+  setupMes.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!btnSetup.disabled) setupAccess(); });
+
+  // ── Load / Save ────────────────────────────────
+  async function loadData(){
+    setStatus('','Carregando…');
+    try{
+      if(!localMode&&db){
+        const snap=await db.ref(`pagamentos/${emailKey}/${competencia}`).get();
+        itens=snap.exists()?(snap.val().itens||[]):[];
+      } else {
+        const raw=localStorage.getItem(`pag_${emailKey}_${competencia}`);
+        itens=raw?JSON.parse(raw):[];
+      }
+      renderAll(); setStatus('saved','✓ Carregado');
+    }catch(e){ setStatus('error','⚠ Erro'); console.error(e); }
+  }
+
+  function scheduleSave(){
+    isDirty=true; setStatus('saving','● Salvando…');
+    clearTimeout(saveTimer); saveTimer=setTimeout(doSave,1500);
+  }
+
+  async function doSave(){
+    if(!isDirty) return;
+    try{
+      if(!localMode&&db){ await db.ref(`pagamentos/${emailKey}/${competencia}`).set({itens,updatedAt:Date.now()}); }
+      else { localStorage.setItem(`pag_${emailKey}_${competencia}`,JSON.stringify(itens)); }
+      isDirty=false;
+      const t=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      setStatus('saved',`✓ Salvo ${t}`);
+    }catch(e){ setStatus('error','⚠ Erro ao salvar'); console.error(e); }
+  }
+
+  window.addEventListener('beforeunload',()=>{ if(isDirty) doSave(); });
+
+  // ── Render ─────────────────────────────────────
+  function renderAll(){
+    renderPanel('provento'); renderPanel('desconto'); updateSummary();
+  }
+
+  function renderPanel(tipo){
+    const isDesc=tipo==='desconto';
+    const listEl=document.getElementById(isDesc?'desc-list':'prov-list');
+    const tipItens=itens.filter(i=>i.tipo===tipo);
+    if(!tipItens.length){
+      listEl.innerHTML=`<div class="panel-empty">Nenhum ${isDesc?'despesa':'provento'}.<br>Adicione abaixo ↓</div>`;
+      return;
+    }
+    listEl.innerHTML='';
+    tipItens.forEach(item=>{
+      const row=document.createElement('div'); row.className='item-row';
+      const checkClass=`item-check ${item.pago?(isDesc?'desc-checked':'prov-checked'):''}`;
+      const valClass=isDesc?'desc-valor':'prov-valor';
+      row.innerHTML=`
+        <div class="${checkClass}" onclick="togglePago('${item.id}')" title="${item.pago?'Marcar como pendente':'Marcar como pago'}"></div>
+        <div class="item-desc${item.pago?' pago':''}" title="${item.desc}">${item.desc}</div>
+        <div class="item-valor ${valClass}">${brl(item.valor)}</div>
+        <button class="item-del" onclick="deleteItem('${item.id}')" title="Remover">🗑</button>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  function updateSummary(){
+    const provs=itens.filter(i=>i.tipo==='provento');
+    const descs=itens.filter(i=>i.tipo==='desconto');
+    const tProv=provs.reduce((s,i)=>s+i.valor,0);
+    const tDesc=descs.reduce((s,i)=>s+i.valor,0);
+    const pProv=provs.filter(i=>i.pago).reduce((s,i)=>s+i.valor,0);
+    const pDesc=descs.filter(i=>i.pago).reduce((s,i)=>s+i.valor,0);
+    const saldoPrev=tProv-tDesc;
+    const saldoAtual=pProv-pDesc;
+
+    document.getElementById('sum-prov').textContent=brl(tProv);
+    document.getElementById('sum-prov-sub').textContent=`Recebido: ${brl(pProv)}`;
+    document.getElementById('sum-desc').textContent=brl(tDesc);
+    document.getElementById('sum-desc-sub').textContent=`Pago: ${brl(pDesc)}`;
+    document.getElementById('sum-saldo').textContent=brl(saldoPrev);
+    document.getElementById('sum-atual').textContent=brl(saldoAtual);
+    document.getElementById('prov-head').textContent=brl(tProv);
+    document.getElementById('desc-head').textContent=brl(tDesc);
+
+    const saldoCard=document.getElementById('sum-saldo-card');
+    const atualCard=document.getElementById('sum-atual-card');
+    saldoCard.className='sum-card '+(saldoPrev>0?'verde':saldoPrev<0?'vermelho':'neutro');
+    atualCard.className='sum-card '+(saldoAtual>0?'verde':saldoAtual<0?'vermelho':'neutro');
+
+    const badge=document.getElementById('period-badge');
+    if(saldoPrev>0){ badge.textContent='✅ Saldo positivo'; badge.className='period-badge positivo'; }
+    else if(saldoPrev<0){ badge.textContent='⚠️ Saldo negativo'; badge.className='period-badge negativo'; }
+    else { badge.textContent='⚖️ Equilibrado'; badge.className='period-badge neutro'; }
+  }
+
+  // ── Ações ──────────────────────────────────────
+  function togglePago(id){
+    const item=itens.find(i=>i.id===id); if(!item) return;
+    item.pago=!item.pago; renderAll(); scheduleSave();
+  }
+
+  function deleteItem(id){
+    if(!confirm('Remover este item?')) return;
+    itens=itens.filter(i=>i.id!==id); renderAll(); scheduleSave();
+  }
+
+  function addItem(tipo){
+    const isDesc=tipo==='desconto';
+    const descEl=document.getElementById(isDesc?'desc-desc':'prov-desc');
+    const valEl =document.getElementById(isDesc?'desc-val':'prov-val');
+    const desc  =descEl.value.trim();
+    const valor =parseFloat(valEl.value);
+    if(!desc||isNaN(valor)||valor<=0){ showToast('⚠ Preencha descrição e valor!'); return; }
+    itens.push({id:uid(), tipo, desc, valor, pago:false});
+    descEl.value=''; valEl.value='';
+    descEl.focus();
+    renderAll(); scheduleSave();
+  }
+
+  function toggleForm(which){
+    const form=document.getElementById(which+'-form');
+    form.classList.toggle('open');
+    if(form.classList.contains('open')){
+      const firstInput=form.querySelector('input'); if(firstInput) firstInput.focus();
+    }
+  }
+
+  document.getElementById('prov-val').addEventListener('keydown',e=>{ if(e.key==='Enter') addItem('provento'); });
+  document.getElementById('desc-val').addEventListener('keydown',e=>{ if(e.key==='Enter') addItem('desconto'); });
+
+  // ── Copy link ──────────────────────────────────
+  document.getElementById('btn-copy').addEventListener('click',function(){
+    navigator.clipboard.writeText(window.location.href).then(()=>{
+      showToast('🔗 Link copiado!');
+      this.textContent='✓ Copiado!'; this.classList.add('success');
+      setTimeout(()=>{ this.textContent='🔗 Copiar link'; this.classList.remove('success'); },2000);
+    });
+  });
+
+  // ── Init ───────────────────────────────────────
+  async function init(){
+    const p=new URLSearchParams(window.location.search);
+    const email=p.get('e'), mes=p.get('m');
+
+    if(!email||!mes){
+      document.getElementById('setup-overlay').classList.remove('hidden');
+      return;
+    }
+
+    document.getElementById('setup-overlay').classList.add('hidden');
+    emailKey=emailToKey(email); competencia=mes;
+
+    document.getElementById('period-bar').style.display='';
+    document.getElementById('main-body').style.display='';
+    document.getElementById('period-label').textContent=mesLabel(mes);
+    document.getElementById('period-email').textContent=email;
+    document.title=`💰 ${mesLabel(mes)} | Ferramentas Brasil`;
+
+    try{
+      firebase.initializeApp(FIREBASE_CONFIG);
+      db=firebase.database();
+    }catch(e){ localMode=true; }
+
+    await loadData();
+  }
+
+  init();
+</script>
+</body>
+</html>

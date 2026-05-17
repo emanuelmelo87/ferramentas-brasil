@@ -11,137 +11,88 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --verde:  #009B3A;
-      --verde2: #007A2E;
-      --verde3: #00C44F;
-      --amarelo:#FEDF00;
-      --azul:   #002776;
-      --dark:   #0A1F08;
-      --bg:     #F4F9F5;
-      --sh1: 0 2px 12px rgba(0,0,0,0.07);
-      --sh2: 0 6px 30px rgba(0,0,0,0.11);
+      --verde:  #009B3A; --verde2: #007A2E; --verde3: #00C44F;
+      --amarelo:#FEDF00; --azul:   #002776; --dark:   #0A1F08; --bg: #F4F9F5;
     }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--dark); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg); color: var(--dark);
-      height: 100vh; display: flex; flex-direction: column; overflow: hidden;
-    }
-
-    /* ── TOPBAR ───────────────────────────────────────────── */
-    .topbar {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 18px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--verde2) 0%, var(--verde) 100%);
-      box-shadow: 0 2px 16px rgba(0,100,30,0.25);
-      flex-wrap: wrap;
-    }
-    .btn-home {
-      font-family: 'Sora', sans-serif; font-weight: 700;
-      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 9px; padding: 6px 14px; color: #fff; font-size: 0.82rem;
-      text-decoration: none; transition: all 0.2s; white-space: nowrap;
-      backdrop-filter: blur(8px);
-    }
+    /* ── TOPBAR ─────────────────────────────────────── */
+    .topbar { display: flex; align-items: center; gap: 9px; padding: 9px 16px; flex-shrink: 0; background: linear-gradient(135deg, var(--verde2), var(--verde)); box-shadow: 0 2px 16px rgba(0,100,30,0.25); flex-wrap: wrap; }
+    .btn-home { font-family: 'Sora', sans-serif; font-weight: 700; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 9px; padding: 6px 13px; color: #fff; font-size: 0.81rem; text-decoration: none; transition: all 0.2s; white-space: nowrap; }
     .btn-home:hover { background: rgba(255,255,255,0.28); }
-
     .divider-v { width: 1px; height: 20px; background: rgba(255,255,255,0.2); flex-shrink: 0; }
-
-    .note-icon-small {
-      width: 32px; height: 32px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 0.85rem; font-weight: 800; color: #fff; flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    }
+    .note-icon-small { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.84rem; font-weight: 800; color: #fff; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
     .note-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-    .note-title {
-      font-family: 'Sora', sans-serif; font-size: 0.95rem; font-weight: 700;
-      color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .save-status { font-size: 0.68rem; color: rgba(255,255,255,0.5); transition: color 0.3s; }
+    .note-title { font-family: 'Sora', sans-serif; font-size: 0.93rem; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .save-status { font-size: 0.67rem; color: rgba(255,255,255,0.5); transition: color 0.3s; }
     .save-status.saving { color: var(--amarelo); }
     .save-status.saved  { color: #69F0AE; }
     .save-status.error  { color: #FF5252; }
-
-    .topbar-right { display: flex; align-items: center; gap: 7px; margin-left: auto; }
-    .cloud-badge { font-size: 0.68rem; color: rgba(255,255,255,0.4); padding: 0 2px; white-space: nowrap; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .cloud-badge { font-size: 0.67rem; color: rgba(255,255,255,0.4); white-space: nowrap; }
     .cloud-badge.online { color: #69F0AE; }
     .cloud-badge.local  { color: var(--amarelo); }
-
-    .btn-icon {
-      display: flex; align-items: center; gap: 5px;
-      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);
-      color: #fff; padding: 6px 12px; border-radius: 9px;
-      font-size: 0.73rem; font-weight: 600; cursor: pointer; font-family: inherit;
-      transition: all 0.2s; white-space: nowrap; backdrop-filter: blur(8px);
-    }
+    .btn-icon { display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #fff; padding: 5px 11px; border-radius: 9px; font-size: 0.72rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; white-space: nowrap; }
     .btn-icon:hover { background: rgba(255,255,255,0.24); }
     .btn-icon.green { background: rgba(105,240,174,0.15); border-color: rgba(105,240,174,0.4); color: #69F0AE; }
     .btn-icon.success { background: #69F0AE; color: var(--dark); border-color: transparent; }
 
-    /* ── EDITOR ───────────────────────────────────────────── */
-    .editor-area {
-      flex: 1; overflow: hidden; display: flex; flex-direction: column;
-      background: #fff;
-    }
-    textarea#editor {
-      flex: 1; width: 100%; background: transparent; border: none; outline: none; resize: none;
-      color: var(--dark); font-family: 'JetBrains Mono', monospace;
-      font-size: 1rem; line-height: 1.9; padding: 36px max(5vw, 28px);
-      caret-color: var(--verde);
-    }
-    textarea#editor::placeholder { color: #C8E6C9; }
-    textarea#editor::-webkit-scrollbar { width: 5px; }
-    textarea#editor::-webkit-scrollbar-thumb { background: var(--verde); border-radius: 99px; }
+    /* ── FORMATO TOOLBAR ────────────────────────────── */
+    .fmt-bar { background: #fff; border-bottom: 1px solid #E8F0E8; padding: 5px 14px; display: flex; align-items: center; gap: 3px; flex-wrap: wrap; flex-shrink: 0; }
+    .fmt-btn { width: 30px; height: 30px; background: none; border: none; border-radius: 7px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.88rem; color: var(--dark); transition: all 0.15s; flex-shrink: 0; }
+    .fmt-btn:hover { background: #E8F5E9; }
+    .fmt-btn.active { background: var(--verde); color: #fff; }
+    .fmt-btn b { font-size: 0.9rem; }
+    .fmt-btn i { font-style: italic; font-size: 0.9rem; }
+    .fmt-btn u { text-decoration: underline; font-size: 0.9rem; }
+    .fmt-sep { width: 1px; height: 22px; background: #E0E0E0; margin: 0 3px; flex-shrink: 0; }
+    .fmt-label { font-size: 0.65rem; color: #90A4AE; padding: 0 4px; white-space: nowrap; }
+    .fmt-select { border: 1px solid #E0E0E0; border-radius: 7px; padding: 4px 8px; font-size: 0.78rem; font-family: inherit; outline: none; background: var(--bg); cursor: pointer; color: var(--dark); }
 
-    /* ── FOOTER ───────────────────────────────────────────── */
-    .footer {
-      display: flex; align-items: center; gap: 14px;
-      padding: 6px 18px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--verde2), var(--azul));
-      box-shadow: 0 -2px 12px rgba(0,0,0,0.1);
+    /* ── EDITOR ─────────────────────────────────────── */
+    .editor-area { flex: 1; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
+    #editor {
+      flex: 1; outline: none; overflow-y: auto; resize: none;
+      color: var(--dark); font-family: 'Inter', sans-serif;
+      font-size: 1rem; line-height: 1.85; padding: 32px max(5vw, 28px);
+      caret-color: var(--verde); min-height: 0;
     }
-    .footer span { font-size: 0.68rem; color: rgba(255,255,255,0.5); }
+    #editor:empty::before { content: attr(data-placeholder); color: #C8E6C9; pointer-events: none; display: block; }
+    #editor h1 { font-size: 1.6rem; font-weight: 800; margin: 12px 0 6px; }
+    #editor h2 { font-size: 1.25rem; font-weight: 700; margin: 10px 0 5px; }
+    #editor ul, #editor ol { padding-left: 1.6rem; }
+    #editor li { margin: 3px 0; }
+    #editor blockquote { border-left: 3px solid var(--verde); padding-left: 14px; color: #607060; font-style: italic; margin: 8px 0; }
+    #editor::-webkit-scrollbar { width: 5px; }
+    #editor::-webkit-scrollbar-thumb { background: var(--verde); border-radius: 99px; }
 
-    /* ── SETUP OVERLAY ────────────────────────────────────── */
-    .setup-overlay {
-      position: fixed; inset: 0; z-index: 999;
-      background: rgba(0,20,5,0.96); backdrop-filter: blur(10px);
-      display: flex; align-items: center; justify-content: center; padding: 24px;
-    }
+    /* ── FOOTER ─────────────────────────────────────── */
+    .footer { display: flex; align-items: center; gap: 12px; padding: 5px 16px; flex-shrink: 0; background: linear-gradient(135deg, var(--verde2), var(--azul)); }
+    .footer span { font-size: 0.67rem; color: rgba(255,255,255,0.5); }
+
+    /* ── SETUP OVERLAY ──────────────────────────────── */
+    .setup-overlay { position: fixed; inset: 0; z-index: 999; background: rgba(0,20,5,0.96); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 24px; }
     .setup-overlay.hidden { display: none; }
-    .setup-card {
-      background: #fff; border-radius: 20px;
-      padding: 32px; max-width: 500px; width: 100%;
-      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
-    }
-    .setup-card h2 { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.3rem; margin-bottom: 8px; color: var(--dark); }
+    .setup-card { background: #fff; border-radius: 20px; padding: 30px; max-width: 500px; width: 100%; box-shadow: 0 24px 80px rgba(0,0,0,0.5); }
+    .setup-card h2 { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.25rem; margin-bottom: 8px; }
     .setup-card p { color: #607060; font-size: 0.83rem; line-height: 1.7; margin-bottom: 16px; }
-    .setup-steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-    .setup-step { display: flex; gap: 10px; font-size: 0.81rem; color: #333; }
-    .step-num { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--verde2), var(--verde)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.68rem; flex-shrink: 0; margin-top: 1px; box-shadow: 0 2px 8px rgba(0,155,58,0.3); }
+    .setup-steps { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+    .setup-step { display: flex; gap: 10px; font-size: 0.8rem; color: #333; }
+    .step-num { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--verde2), var(--verde)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.67rem; flex-shrink: 0; margin-top: 1px; }
     .setup-card a { color: var(--azul); }
-    .setup-card code { background: #E8F5E9; padding: 1px 6px; border-radius: 5px; font-family: monospace; font-size: 0.78rem; border: 1px solid #A5D6A7; }
-    .btn-local { width: 100%; padding: 13px; border: 1.5px solid #E0E0E0; border-radius: 12px; background: var(--bg); color: #607060; font-size: 0.85rem; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+    .setup-card code { background: #E8F5E9; padding: 1px 6px; border-radius: 5px; font-family: monospace; font-size: 0.77rem; border: 1px solid #A5D6A7; }
+    .btn-local { width: 100%; padding: 12px; border: 1.5px solid #E0E0E0; border-radius: 12px; background: var(--bg); color: #607060; font-size: 0.84rem; cursor: pointer; font-family: inherit; transition: all 0.2s; }
     .btn-local:hover { background: #E8F5E9; border-color: var(--verde); color: var(--verde2); }
 
-    /* ── TOAST ────────────────────────────────────────────── */
-    .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
-      background: linear-gradient(135deg, var(--verde2), var(--verde));
-      color: #fff; font-family: 'Sora', sans-serif; font-weight: 700;
-      padding: 12px 24px; border-radius: 12px;
-      font-size: 0.88rem; z-index: 9999;
-      box-shadow: 0 8px 32px rgba(0,100,30,0.35);
-      transition: transform 0.3s cubic-bezier(.34,1.56,.64,1); white-space: nowrap;
-    }
+    /* ── TOAST ──────────────────────────────────────── */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: linear-gradient(135deg, var(--verde2), var(--verde)); color: #fff; font-family: 'Sora', sans-serif; font-weight: 700; padding: 11px 22px; border-radius: 12px; font-size: 0.87rem; z-index: 9999; box-shadow: 0 8px 32px rgba(0,100,30,0.35); transition: transform 0.3s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; }
     .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
 
   <div class="topbar">
-    <a href="/" class="btn-home">🏠 Início</a>
+    <a href="index.html" class="btn-home">🏠 Início</a>
     <div class="divider-v"></div>
     <div class="note-icon-small" id="note-icon">?</div>
     <div class="note-meta">
@@ -149,14 +100,37 @@
       <div class="save-status" id="save-status">Carregando…</div>
     </div>
     <div class="topbar-right">
-      <div class="cloud-badge" id="cloud-badge">● local</div>
+      <div class="cloud-badge" id="cloud-badge">local</div>
+      <button class="btn-icon" id="btn-email">📧 Enviar</button>
       <button class="btn-icon" id="btn-clear-note">🗑</button>
       <button class="btn-icon green" id="btn-copy">🔗 Copiar link</button>
     </div>
   </div>
 
+  <!-- Toolbar de formatação -->
+  <div class="fmt-bar">
+    <button class="fmt-btn" data-cmd="bold"        onclick="fmt('bold')"        title="Negrito (Ctrl+B)"><b>B</b></button>
+    <button class="fmt-btn" data-cmd="italic"      onclick="fmt('italic')"      title="Itálico (Ctrl+I)"><i>I</i></button>
+    <button class="fmt-btn" data-cmd="underline"   onclick="fmt('underline')"   title="Sublinhado (Ctrl+U)"><u>U</u></button>
+    <button class="fmt-btn" data-cmd="strikeThrough" onclick="fmt('strikeThrough')" title="Tachado" style="text-decoration:line-through;font-size:.85rem">S</button>
+    <div class="fmt-sep"></div>
+    <button class="fmt-btn" onclick="fmt('formatBlock','h1')"  title="Título 1" style="font-weight:800;font-size:.78rem">H1</button>
+    <button class="fmt-btn" onclick="fmt('formatBlock','h2')"  title="Título 2" style="font-weight:700;font-size:.78rem">H2</button>
+    <button class="fmt-btn" onclick="fmt('formatBlock','p')"   title="Parágrafo normal" style="font-size:.78rem">¶</button>
+    <div class="fmt-sep"></div>
+    <button class="fmt-btn" data-cmd="justifyLeft"   onclick="fmt('justifyLeft')"   title="Alinhar esquerda">⬅</button>
+    <button class="fmt-btn" data-cmd="justifyCenter" onclick="fmt('justifyCenter')" title="Centralizar">↔</button>
+    <button class="fmt-btn" data-cmd="justifyRight"  onclick="fmt('justifyRight')"  title="Alinhar direita">➡</button>
+    <div class="fmt-sep"></div>
+    <button class="fmt-btn" data-cmd="insertUnorderedList" onclick="fmt('insertUnorderedList')" title="Lista com marcadores">•≡</button>
+    <button class="fmt-btn" data-cmd="insertOrderedList"   onclick="fmt('insertOrderedList')"   title="Lista numerada">1≡</button>
+    <div class="fmt-sep"></div>
+    <button class="fmt-btn" onclick="fmt('removeFormat')" title="Limpar formatação" style="font-size:.75rem;color:#EF5350">✕</button>
+  </div>
+
   <div class="editor-area">
-    <textarea id="editor" placeholder="Comece a digitar suas notas…&#10;&#10;Salvo automaticamente ☁&#10;Compartilhe o link com quem quiser 🔗"></textarea>
+    <div id="editor" contenteditable="true" spellcheck="true"
+      data-placeholder="Comece a digitar suas notas…&#10;Use a barra acima para formatar o texto ✍"></div>
   </div>
 
   <div class="footer">
@@ -171,12 +145,12 @@
   <div class="setup-overlay" id="setup-overlay">
     <div class="setup-card">
       <h2>☁️ Configure a nuvem!</h2>
-      <p>Para salvar suas notas online e acessar de qualquer lugar, configure o Firebase gratuitamente (sem cartão de crédito):</p>
+      <p>Para salvar suas notas online e acessar de qualquer lugar, configure o Firebase gratuitamente:</p>
       <div class="setup-steps">
         <div class="setup-step"><div class="step-num">1</div><span>Acesse <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> e crie um projeto grátis</span></div>
         <div class="setup-step"><div class="step-num">2</div><span>Vá em <strong>Build → Realtime Database</strong> → Criar banco → <em>Modo de teste</em></span></div>
         <div class="setup-step"><div class="step-num">3</div><span>Em <strong>Configurações → Seus apps</strong>, adicione app web e copie o <code>firebaseConfig</code></span></div>
-        <div class="setup-step"><div class="step-num">4</div><span>Cole os valores no <code>notepad.html</code> nos campos <code>COLE_AQUI</code> e suba no Netlify</span></div>
+        <div class="setup-step"><div class="step-num">4</div><span>Cole os valores no <code>notepad.html</code> nos campos <code>COLE_AQUI</code> e suba no GitHub/Netlify</span></div>
       </div>
       <button class="btn-local" onclick="useLocalMode()">Usar só neste dispositivo (sem nuvem) →</button>
     </div>
@@ -185,9 +159,9 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  // ════════════════════════════════════════════════════════════
+  // ════════════════════════════════════════════════
   //  FIREBASE CONFIG
-  // ════════════════════════════════════════════════════════════
+  // ════════════════════════════════════════════════
   const FIREBASE_CONFIG = {
     apiKey:            "AIzaSyA3nYKOd3cry852I6mb_ayFE41oay-DolI",
     authDomain:        "ferramentasbrasil.firebaseapp.com",
@@ -199,164 +173,161 @@
   };
 
   const IS_FIREBASE = FIREBASE_CONFIG.apiKey !== "COLE_AQUI";
-  let db = null, localMode = false, noteId = null, saveTimer = null, isDirty = false;
+  let db=null, localMode=false, noteId=null, saveTimer=null, isDirty=false;
 
-  const PALETTES = [
-    ['#009B3A','#007A2E'],['#FEDF00','#D4BB00'],['#002776','#001a54'],
-    ['#E53935','#b71c1c'],['#FF6F00','#e65100'],['#6A1B9A','#4a148c'],
-    ['#00838F','#006064'],['#558B2F','#33691e'],['#F06292','#c2185b'],['#1565C0','#0d47a1'],
-  ];
-  function getColors(slug) {
-    let h = 0;
-    for (let i = 0; i < slug.length; i++) h = slug.charCodeAt(i) + ((h << 5) - h);
-    return PALETTES[Math.abs(h) % PALETTES.length];
-  }
+  const PALETTES=[['#009B3A','#007A2E'],['#FEDF00','#D4BB00'],['#002776','#001a54'],['#E53935','#b71c1c'],['#FF6F00','#e65100'],['#6A1B9A','#4a148c'],['#00838F','#006064'],['#558B2F','#33691e'],['#F06292','#c2185b'],['#1565C0','#0d47a1']];
+  function getColors(slug){ let h=0; for(let i=0;i<slug.length;i++) h=slug.charCodeAt(i)+((h<<5)-h); return PALETTES[Math.abs(h)%PALETTES.length]; }
 
   function setFavicon(letter, c1, c2) {
-    const c = document.createElement('canvas'); c.width = c.height = 64;
-    const ctx = c.getContext('2d');
-    // Rounded clip
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(0,0,64,64,14); else ctx.rect(0,0,64,64);
-    ctx.clip();
-    // Gradient background
-    const grd = ctx.createLinearGradient(0,0,64,64);
-    grd.addColorStop(0, c1); grd.addColorStop(1, c2);
-    ctx.fillStyle = grd; ctx.fillRect(0,0,64,64);
-    // Letter
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 30px Sora, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(letter.toUpperCase(), 32, 34);
-    let link = document.querySelector("link[rel~='icon']");
-    if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
-    link.href = c.toDataURL();
+    const c=document.createElement('canvas'); c.width=c.height=64;
+    const ctx=c.getContext('2d');
+    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(0,0,64,64,14); else ctx.rect(0,0,64,64); ctx.clip();
+    const grd=ctx.createLinearGradient(0,0,64,64); grd.addColorStop(0,c1); grd.addColorStop(1,c2);
+    ctx.fillStyle=grd; ctx.fillRect(0,0,64,64);
+    ctx.fillStyle='#fff'; ctx.font='bold 30px Sora,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(letter.toUpperCase(),32,34);
+    let link=document.querySelector("link[rel~='icon']");
+    if(!link){link=document.createElement('link');link.rel='icon';document.head.appendChild(link);}
+    link.href=c.toDataURL();
   }
 
-  function getNoteId() {
-    const m = window.location.pathname.match(/\/n\/([a-zA-Z0-9_-]+)/);
-    if (m) return m[1].toLowerCase();
-    if (window.location.hash) return window.location.hash.slice(1).toLowerCase();
-    const p = new URLSearchParams(window.location.search);
-    return (p.get('id') || p.get('n') || 'default').toLowerCase();
+  function getNoteId(){
+    const m=window.location.pathname.match(/\/n\/([a-zA-Z0-9_-]+)/);
+    if(m) return m[1].toLowerCase();
+    if(window.location.hash) return window.location.hash.slice(1).toLowerCase();
+    const p=new URLSearchParams(window.location.search);
+    return (p.get('id')||p.get('n')||'default').toLowerCase();
   }
 
-  function setupUI(id) {
-    const [c1, c2] = getColors(id);
-    const letter = id[0] || '?';
-    const icon = document.getElementById('note-icon');
-    icon.style.background = `linear-gradient(135deg,${c1},${c2})`;
-    icon.textContent = letter.toUpperCase();
-    document.getElementById('note-title').textContent = id;
-    document.title = `📝 ${id} | Ferramentas Brasil`;
-    setFavicon(letter, c1, c2);
+  function setupUI(id){
+    const[c1,c2]=getColors(id); const letter=id[0]||'?';
+    const icon=document.getElementById('note-icon');
+    icon.style.background=`linear-gradient(135deg,${c1},${c2})`;
+    icon.textContent=letter.toUpperCase();
+    document.getElementById('note-title').textContent=id;
+    document.title=`📝 ${id} | Ferramentas Brasil`;
+    setFavicon(letter,c1,c2);
   }
 
-  const editor = document.getElementById('editor');
-  function updateCounts() {
-    const t = editor.value;
-    const w = t.trim() ? t.trim().split(/\s+/).length : 0;
-    document.getElementById('word-count').textContent = `${w} palavra${w!==1?'s':''}`;
-    document.getElementById('char-count').textContent = `${t.length} caractere${t.length!==1?'s':''}`;
+  const editor=document.getElementById('editor');
+
+  // ── Formatação ──────────────────────────────────
+  function fmt(cmd, val) {
+    document.execCommand(cmd, false, val||null);
+    editor.focus();
+    updateToolbarState();
+    markDirty();
   }
 
-  function setStatus(cls, msg) {
-    const el = document.getElementById('save-status');
-    el.className = 'save-status ' + cls; el.textContent = msg;
+  function updateToolbarState() {
+    ['bold','italic','underline','strikeThrough','justifyLeft','justifyCenter','justifyRight','insertUnorderedList','insertOrderedList'].forEach(cmd => {
+      const btn = document.querySelector(`.fmt-btn[data-cmd="${cmd}"]`);
+      if(btn) { try { btn.classList.toggle('active', document.queryCommandState(cmd)); } catch(e){} }
+    });
   }
 
-  function showToast(msg, ms = 2200) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), ms);
+  editor.addEventListener('keyup',   updateToolbarState);
+  editor.addEventListener('mouseup', updateToolbarState);
+  editor.addEventListener('selectionchange', updateToolbarState);
+
+  // ── Contagens ───────────────────────────────────
+  function updateCounts(){
+    const t=editor.textContent||'';
+    const w=t.trim()?t.trim().split(/\s+/).length:0;
+    document.getElementById('word-count').textContent=`${w} palavra${w!==1?'s':''}`;
+    document.getElementById('char-count').textContent=`${t.length} caractere${t.length!==1?'s':''}`;
   }
 
-  async function saveNote() {
-    if (!isDirty) return;
-    const content = editor.value;
-    try {
-      if (!localMode && db) {
-        await db.ref(`notes/${noteId}`).update({ content, updatedAt: Date.now() });
-      } else {
-        localStorage.setItem(`note_${noteId}`, content);
-        localStorage.setItem(`note_${noteId}_ts`, Date.now());
-      }
-      isDirty = false;
-      const t = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      setStatus('saved', `✓ Salvo às ${t}`);
-      document.getElementById('last-saved-label').textContent = `Salvo ${t}`;
-      const r = JSON.parse(localStorage.getItem('recent_notes') || '[]');
-      const f = r.filter(n => n.id !== noteId);
-      f.unshift({ id: noteId, ts: Date.now() });
-      localStorage.setItem('recent_notes', JSON.stringify(f.slice(0, 15)));
-    } catch (e) {
-      setStatus('error', '⚠ Erro ao salvar');
-      console.error(e);
-    }
+  function setStatus(cls,msg){ const el=document.getElementById('save-status'); el.className='save-status '+cls; el.textContent=msg; }
+  function showToast(msg,ms=2200){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),ms); }
+
+  function markDirty(){
+    isDirty=true; updateCounts();
+    setStatus('saving','● Salvando…');
+    clearTimeout(saveTimer); saveTimer=setTimeout(saveNote,1500);
   }
 
-  async function loadNote() {
-    setStatus('', 'Carregando…');
-    try {
-      if (!localMode && db) {
-        const snap = await db.ref(`notes/${noteId}`).get();
-        editor.value = snap.exists() ? (snap.val().content || '') : '';
-      } else {
-        editor.value = localStorage.getItem(`note_${noteId}`) || '';
-      }
+  editor.addEventListener('input', markDirty);
+  editor.addEventListener('paste', ()=>{ setTimeout(()=>{ markDirty(); },50); });
+
+  // ── Save / Load ─────────────────────────────────
+  async function saveNote(){
+    if(!isDirty) return;
+    const content=editor.innerHTML;
+    try{
+      if(!localMode&&db){ await db.ref(`notes/${noteId}`).update({content,updatedAt:Date.now()}); }
+      else { localStorage.setItem(`note_${noteId}`,content); localStorage.setItem(`note_${noteId}_ts`,Date.now()); }
+      isDirty=false;
+      const t=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      setStatus('saved',`✓ Salvo às ${t}`);
+      document.getElementById('last-saved-label').textContent=`Salvo ${t}`;
+      const r=JSON.parse(localStorage.getItem('recent_notes')||'[]');
+      const f=r.filter(n=>n.id!==noteId);
+      f.unshift({id:noteId,ts:Date.now()});
+      localStorage.setItem('recent_notes',JSON.stringify(f.slice(0,15)));
+    }catch(e){ setStatus('error','⚠ Erro ao salvar'); console.error(e); }
+  }
+
+  async function loadNote(){
+    setStatus('','Carregando…');
+    try{
+      let content='';
+      if(!localMode&&db){ const snap=await db.ref(`notes/${noteId}`).get(); content=snap.exists()?(snap.val().content||''):''; }
+      else { content=localStorage.getItem(`note_${noteId}`)||''; }
+      // Compatibilidade: se conteúdo é texto puro (sem HTML), converte
+      if(content&&!/<[a-z][\s\S]*>/i.test(content)) content=content.replace(/\n/g,'<br>');
+      editor.innerHTML=content;
       updateCounts();
-      setStatus('saved', editor.value ? '✓ Carregado' : 'Nota em branco');
-    } catch (e) {
-      setStatus('error', '⚠ Erro ao carregar');
-      console.error(e);
-    }
+      setStatus('saved',content?'✓ Carregado':'Nota em branco');
+    }catch(e){ setStatus('error','⚠ Erro ao carregar'); console.error(e); }
   }
 
-  editor.addEventListener('input', () => {
-    isDirty = true; updateCounts();
-    setStatus('saving', '● Salvando…');
-    clearTimeout(saveTimer); saveTimer = setTimeout(saveNote, 1500);
-  });
+  window.addEventListener('beforeunload',()=>{ if(isDirty) saveNote(); });
 
-  window.addEventListener('beforeunload', () => { if (isDirty) saveNote(); });
-
-  document.getElementById('btn-copy').addEventListener('click', function() {
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      showToast('🔗 Link copiado! Compartilha com quem quiser!');
-      this.textContent = '✓ Copiado!'; this.classList.add('success');
-      setTimeout(() => { this.textContent = '🔗 Copiar link'; this.classList.remove('success'); }, 2000);
+  // ── Botões ──────────────────────────────────────
+  document.getElementById('btn-copy').addEventListener('click',function(){
+    navigator.clipboard.writeText(window.location.href).then(()=>{
+      showToast('🔗 Link copiado!');
+      this.textContent='✓ Copiado!'; this.classList.add('success');
+      setTimeout(()=>{ this.textContent='🔗 Copiar link'; this.classList.remove('success'); },2000);
     });
   });
 
-  document.getElementById('btn-clear-note').addEventListener('click', () => {
-    if (!editor.value) return;
-    if (!confirm('Apagar todo o conteúdo desta nota?')) return;
-    editor.value = ''; isDirty = true; updateCounts(); saveNote();
+  document.getElementById('btn-email').addEventListener('click',()=>{
+    const url=window.location.href;
+    const subject=encodeURIComponent(`Nota: ${noteId}`);
+    const body=encodeURIComponent(`Olá!\n\nCompartilho minha nota online:\n${url}\n\nAcesse pelo link acima.\n\nEnviado por Ferramentas Brasil`);
+    window.open(`mailto:?subject=${subject}&body=${body}`);
   });
 
-  function useLocalMode() {
-    localMode = true;
+  document.getElementById('btn-clear-note').addEventListener('click',()=>{
+    if(!editor.textContent.trim()) return;
+    if(!confirm('Apagar todo o conteúdo desta nota?')) return;
+    editor.innerHTML=''; isDirty=true; updateCounts(); saveNote();
+  });
+
+  function useLocalMode(){
+    localMode=true;
     document.getElementById('setup-overlay').classList.add('hidden');
-    const badge = document.getElementById('cloud-badge');
-    badge.textContent = '● local'; badge.className = 'cloud-badge local';
+    const badge=document.getElementById('cloud-badge');
+    badge.textContent='local'; badge.className='cloud-badge local';
     loadNote();
   }
 
-  async function init() {
-    noteId = getNoteId();
-    if (!noteId) { window.location.href = '/'; return; }
+  // ── Init ────────────────────────────────────────
+  async function init(){
+    noteId=getNoteId();
+    if(!noteId){ window.location.href='index.html'; return; }
     setupUI(noteId);
-    if (IS_FIREBASE) {
-      try {
+    if(IS_FIREBASE){
+      try{
         firebase.initializeApp(FIREBASE_CONFIG);
-        db = firebase.database();
-        const badge = document.getElementById('cloud-badge');
-        badge.textContent = '☁ nuvem'; badge.className = 'cloud-badge online';
+        db=firebase.database();
+        const badge=document.getElementById('cloud-badge');
+        badge.textContent='☁ nuvem'; badge.className='cloud-badge online';
         document.getElementById('setup-overlay').classList.add('hidden');
         await loadNote();
-      } catch (e) {
-        console.error('Firebase:', e); useLocalMode();
-      }
+      }catch(e){ console.error('Firebase:',e); useLocalMode(); }
     } else {
       document.getElementById('setup-overlay').classList.remove('hidden');
     }
